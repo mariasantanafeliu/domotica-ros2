@@ -1,0 +1,27 @@
+# Configuracion de reglas y frecuencias para el sistema de domotica distribuida.
+
+controlador_nodo:
+  ros__parameters:
+    temp_min: 19.0
+    temp_max: 24.0
+    lux_min: 150.0
+
+sensor_ambiente_nodo:
+  ros__parameters:
+    frecuencia: 1.0
+    habitacion: "salon"
+    forzar_valores: false
+    temp_forzada: 21.0
+    lux_forzada: 300.0
+
+sensor_presencia_nodo:
+  ros__parameters:
+    frecuencia: 0.5
+    forzar_estado: false
+    estado_forzado: true
+
+sensor_accesos_nodo:
+  ros__parameters:
+    frecuencia: 0.2
+    forzar_accesos: false
+    accesos_forzados: [""]

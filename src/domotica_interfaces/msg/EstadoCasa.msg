@@ -1,0 +1,3 @@
+domotica_interfaces/Ambiente ambiente
+bool presencia
+domotica_interfaces/Accesos accesos
