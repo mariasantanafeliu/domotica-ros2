@@ -5,6 +5,8 @@ controlador_nodo:
     temp_min: 19.0
     temp_max: 24.0
     lux_min: 150.0
+    watchdog_timeout: 5.0
+    modo_vacaciones: false
 
 sensor_ambiente_nodo:
   ros__parameters:

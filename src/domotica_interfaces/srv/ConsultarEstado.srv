@@ -1,0 +1,5 @@
+string dispositivo   # "luz", "calefaccion", "alarma" o "todos"
+---
+bool exito
+bool encendido
+string estado
