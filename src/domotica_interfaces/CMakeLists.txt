@@ -12,6 +12,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/Ambiente.msg"
   "msg/Accesos.msg"
   "msg/EstadoCasa.msg"
+  "srv/ControlDispositivo.srv"
 )
 
 ament_export_dependencies(rosidl_default_runtime)

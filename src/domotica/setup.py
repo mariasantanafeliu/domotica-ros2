@@ -31,6 +31,7 @@ setup(
             'sensor_accesos_nodo = domotica.sensor_accesos_nodo:main',
             'agregador_nodo = domotica.agregador_nodo:main',
             'controlador_nodo = domotica.controlador_nodo:main',
+            'actuadores_nodo = domotica.actuadores_nodo:main',
         ],
     },
 )

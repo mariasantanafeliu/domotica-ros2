@@ -42,6 +42,13 @@ def generate_launch_description() -> LaunchDescription:
         output='screen',
     )
 
+    actuadores_nodo = Node(
+        package='domotica',
+        executable='actuadores_nodo',
+        name='actuadores_nodo',
+        output='screen',
+    )
+
     # Nodos sensores simulados (condicionados por simular_sensores)
     sensor_ambiente_nodo = Node(
         package='domotica',
@@ -74,6 +81,7 @@ def generate_launch_description() -> LaunchDescription:
         arg_simular_sensores,
         agregador_nodo,
         controlador_nodo,
+        actuadores_nodo,
         sensor_ambiente_nodo,
         sensor_presencia_nodo,
         sensor_accesos_nodo,
