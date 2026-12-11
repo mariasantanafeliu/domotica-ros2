@@ -11,7 +11,7 @@ from launch_ros.actions import Node
 
 
 def generate_launch_description() -> LaunchDescription:
-    """Genera la descripcion de lanzamiento con nodos centrales y sensores opcionales."""
+    """Lanza el nucleo inteligente, los sensores opcionales y las dos interfaces Pygame."""
     ruta_config = os.path.join(
         get_package_share_directory('domotica'),
         'config',
@@ -23,8 +23,14 @@ def generate_launch_description() -> LaunchDescription:
         default_value='true',
         description='Lanza los 3 nodos sensores simulados si es true.',
     )
+    arg_usar_gui = DeclareLaunchArgument(
+        'usar_gui',
+        default_value='true',
+        description='Lanza panel_sensores_nodo y panel_hub_nodo en Pygame si es true.',
+    )
 
     simular_sensores = LaunchConfiguration('simular_sensores')
+    usar_gui = LaunchConfiguration('usar_gui')
 
     # Nodos centrales (se lanzan siempre)
     agregador_nodo = Node(
@@ -77,12 +83,32 @@ def generate_launch_description() -> LaunchDescription:
         output='screen',
     )
 
+    # Interfaces graficas Pygame (condicionadas por usar_gui)
+    panel_sensores_nodo = Node(
+        package='domotica',
+        executable='panel_sensores_nodo',
+        name='panel_sensores_nodo',
+        condition=IfCondition(usar_gui),
+        output='screen',
+    )
+
+    panel_hub_nodo = Node(
+        package='domotica',
+        executable='panel_hub_nodo',
+        name='panel_hub_nodo',
+        condition=IfCondition(usar_gui),
+        output='screen',
+    )
+
     return LaunchDescription([
         arg_simular_sensores,
+        arg_usar_gui,
         agregador_nodo,
         controlador_nodo,
         actuadores_nodo,
         sensor_ambiente_nodo,
         sensor_presencia_nodo,
         sensor_accesos_nodo,
+        panel_sensores_nodo,
+        panel_hub_nodo,
     ])

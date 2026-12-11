@@ -12,6 +12,7 @@ Sistema distribuido de automatización del hogar implementado en **ROS 2 Jazzy**
 ```mermaid
 flowchart LR
     subgraph PC_A["Ordenador A (Sensores)"]
+        PS["panel_sensores_nodo (GUI Pygame)"]
         SA["sensor_ambiente_nodo"]
         SP["sensor_presencia_nodo"]
         SX["sensor_accesos_nodo"]
@@ -21,13 +22,18 @@ flowchart LR
         AG["agregador_nodo"]
         CT["controlador_nodo"]
         AC["actuadores_nodo"]
+        PH["panel_hub_nodo (GUI Pygame)"]
     end
 
+    PS -->|"/ambiente_topic · /presencia_topic · /accesos_topic"| AG
     SA -->|"/ambiente_topic (Ambiente)"| AG
     SP -->|"/presencia_topic (Bool)"| AG
     SX -->|"/accesos_topic (Accesos)"| AG
     AG -->|"/estado_casa_topic (EstadoCasa)"| CT
+    AG -->|"/estado_casa_topic"| PH
     CT -->|"/controlar_dispositivo (ControlDispositivo)"| AC
+    PH -->|"/consultar_estado (ConsultarEstado)"| AC
+    PH -.->|"/controlador_nodo/set_parameters (modo_vacaciones)"| CT
     CLI["Usuario / CLI"] -.->|"/consultar_estado (ConsultarEstado)"| AC
 ```
 
@@ -60,11 +66,31 @@ colcon build --symlink-install
 source install/setup.bash
 ```
 
-Para lanzar todo el sistema en un único equipo:
+Para lanzar todo el sistema en un único equipo (incluyendo las dos interfaces gráficas Pygame `panel_sensores_nodo` y `panel_hub_nodo`):
 
 ```bash
+# Modo recomendado con simulador interactivo en GUI (sin sensores aleatorios pisando valores):
+ros2 launch domotica domotica.launch.py simular_sensores:=false
+
+# O con todos los nodos activos (sensores clasicos + ambas ventanas GUI):
 ros2 launch domotica domotica.launch.py
 ```
+
+---
+
+## Interfaces gráficas en Pygame
+
+El sistema incluye dos ventanas independientes y complementarias en Pygame a 30 FPS:
+
+1. **`panel_sensores_nodo` (Ordenador A — Mando de Sensores, `760x620`)**:
+   - Cuadrícula 2×2 interactiva para ajustar **Temperatura** (`5.0`–`35.0 °C`), **Luminosidad** (`0`–`500 lux`), **Presencia** (`SÍ`/`NO`) y **Accesos** (`Puerta` y `Ventana`).
+   - Botón ancho **→ ENVIAR LECTURA COMPLETA AL AGREGADOR** para forzar un ciclo completo inmediato en `/ambiente_topic`, `/presencia_topic` y `/accesos_topic`.
+   - Botón toggle para activar/desactivar la publicación periódica automática (`1.0 Hz`, `0.5 Hz` y `0.2 Hz`).
+
+2. **`panel_hub_nodo` (Ordenador B — Monitor de la Casa Inteligente, `820x660`)**:
+   - Tarjetas superiores de **LUZ**, **CALEFACCIÓN** y **ALARMA** actualizadas cada `0.4 s` mediante llamadas asíncronas a `/consultar_estado`.
+   - Ilustración vectorial en sección transversal que reacciona en tiempo real: cielo diurno/nocturno, humo animado en chimenea, baliza de alarma, cono de luz interior, hoja de ventana y puerta que se abren físicamente, radiador encendido y sofá con persona leyendo + gatito cuando hay presencia.
+   - Banner de ahorro energético, píldora de **Watchdog**, interruptor interactivo de **Modo Vacaciones** (`/controlador_nodo/set_parameters`) y pie con el último `EstadoCasa` y disponibilidad de servicios.
 
 ---
 
@@ -102,7 +128,11 @@ Ambos equipos deben estar en la misma red local, tener compilado `~/domotica_ws`
 export ROS_DOMAIN_ID=42
 export ROS_AUTOMATIC_DISCOVERY_RANGE=SUBNET
 source ~/domotica_ws/install/setup.bash
+# Por defecto abre panel_sensores_nodo (usar_gui:=true) con simular_sensores:=false:
 ros2 launch domotica ordenador_a_sensores.launch.py
+
+# Para usar los 3 sensores clasicos sin interfaz grafica:
+ros2 launch domotica ordenador_a_sensores.launch.py usar_gui:=false simular_sensores:=true
 ```
 
 ### Ordenador B (Hub inteligente)
@@ -111,6 +141,7 @@ ros2 launch domotica ordenador_a_sensores.launch.py
 export ROS_DOMAIN_ID=42
 export ROS_AUTOMATIC_DISCOVERY_RANGE=SUBNET
 source ~/domotica_ws/install/setup.bash
+# Lanza agregador_nodo, controlador_nodo, actuadores_nodo y panel_hub_nodo (usar_gui:=true):
 ros2 launch domotica ordenador_b_hub.launch.py
 ```
 
